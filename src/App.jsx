@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { supabase } from './lib/supabase';
 import Projects from './Projects';
 import Expenses from './Expenses';
 import { LayoutDashboard, Users, CalendarCheck, Wallet, BriefcaseBusiness, ReceiptText, ChartNoAxesCombined, Bell, Settings, Search, Plus, ArrowUpRight, ArrowDownRight, MoreHorizontal, Menu, X, ChevronDown, HardHat, CircleHelp, UserPlus, Check, Clock3, UserRoundX } from 'lucide-react';
@@ -14,14 +15,28 @@ const nav=[{label:'Overview',icon:LayoutDashboard},{label:'Workers',icon:Users},
 const money=n=>'₹'+Number(n).toLocaleString('en-IN');
 export default function App(){
  const [active,setActive]=useState('Overview'),[mobile,setMobile]=useState(false),[query,setQuery]=useState('');
- const [workers,setWorkers]=useState(initialWorkers),[showForm,setShowForm]=useState(false);
+ const [workers,setWorkers]=useState([]),[showForm,setShowForm]=useState(false),[loadingWorkers,setLoadingWorkers]=useState(true);
  const [form,setForm]=useState({name:'',phone:'',role:'Mason',project:'Skyline Residency',rate:'800'});
  const [notice,setNotice]=useState('');
+ const today=new Date().toLocaleDateString('en-CA');
+ useEffect(()=>{ let alive=true; async function load(){
+   const {data:workerRows,error:workerError}=await supabase.from('workers').select('id,name,phone,role,project,daily_rate').order('created_at',{ascending:false});
+   if(workerError){if(alive)setNotice('Could not load workers: '+workerError.message);}
+   else if(alive){
+     const {data:attendanceRows,error:attendanceError}=await supabase.from('attendance').select('worker_id,status').eq('work_date',today);
+     if(attendanceError)setNotice('Workers loaded; attendance could not load: '+attendanceError.message);
+     const statusMap=Object.fromEntries((attendanceRows||[]).map(row=>[row.worker_id,row.status]));
+     setWorkers((workerRows||[]).map(w=>({id:w.id,name:w.name,phone:w.phone||'',role:w.role,project:w.project||'—',rate:Number(w.daily_rate)||0,status:statusMap[w.id]||'Absent'})));
+   }
+   if(alive)setLoadingWorkers(false);
+ }
+ load(); return ()=>{alive=false};
+ },[]);
  const present=workers.filter(w=>w.status==='Present').length,late=workers.filter(w=>w.status==='Late').length,absent=workers.filter(w=>w.status==='Absent').length;
  const filtered=useMemo(()=>workers.filter(w=>(w.name+' '+w.role+' '+w.project+' '+w.phone).toLowerCase().includes(query.toLowerCase())),[workers,query]);
- function addWorker(e){e.preventDefault();if(!form.name.trim())return;setWorkers(old=>[...old,{...form,id:Date.now(),rate:Number(form.rate)||0,status:'Present'}]);setForm({name:'',phone:'',role:'Mason',project:'Skyline Residency',rate:'800'});setShowForm(false);setNotice('Worker added successfully');setTimeout(()=>setNotice(''),2500)}
- function mark(id,status){setWorkers(old=>old.map(w=>w.id===id?{...w,status}:w))}
- const pageTitle=active==='Overview'?'Good morning, Abdul':active;
+ async function addWorker(e){e.preventDefault();if(!form.name.trim())return;const {data,error}=await supabase.from('workers').insert({name:form.name.trim(),phone:form.phone.trim()||null,role:form.role,project:form.project.trim()||null,daily_rate:Number(form.rate)||0}).select('id,name,phone,role,project,daily_rate').single();if(error){setNotice('Could not save worker: '+error.message);return;}setWorkers(old=>[{id:data.id,name:data.name,phone:data.phone||'',role:data.role,project:data.project||'—',rate:Number(data.daily_rate)||0,status:'Absent'},...old]);setForm({name:'',phone:'',role:'Mason',project:'Skyline Residency',rate:'800'});setShowForm(false);setNotice('Worker saved to database');}
+ async function mark(id,status){const {error}=await supabase.from('attendance').upsert({worker_id:id,work_date:today,status},{onConflict:'worker_id,work_date'});if(error){setNotice('Attendance not saved: '+error.message);return;}setWorkers(old=>old.map(w=>w.id===id?{...w,status}:w));setNotice('Attendance saved');}
+ const pageTitle=active==='Overview'?'Good morning':active;
  return <div className="app-shell">
   <aside className={`sidebar ${mobile?'open':''}`}>
    <div className="brand"><div className="brand-mark"><HardHat size={21}/></div><div><b>CrewBook</b><span>WORKFORCE OS</span></div><button className="mobile-close" onClick={()=>setMobile(false)}><X size={18}/></button></div>
@@ -32,7 +47,7 @@ export default function App(){
   </aside>
   {mobile&&<div className="scrim" onClick={()=>setMobile(false)}/>}
   <main className="main-area"><header className="topbar"><button className="menu-toggle" onClick={()=>setMobile(true)}><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="searchbox"><Search size={16}/><input placeholder="Search workers..." value={query} onChange={e=>setQuery(e.target.value)}/><kbd>⌘ K</kbd></div><button className="icon-btn bell"><Bell size={18}/><i/></button><div className="top-avatar">AW</div></div></header>
-  <div className="content"><div className="welcome-row"><div><div className="eyebrow"><span className="live-dot"/> CREWBOOK WORKSPACE</div><h1>{pageTitle}</h1><p>{active==='Overview'?'Here’s what’s happening across your workforce today.':active==='Workers'?'Manage worker profiles, roles and daily wage rates.':active==='Attendance'?'Review and update daily worker attendance.':'Manage your '+active.toLowerCase()+' in one place.'}</p></div>{(active==='Workers'||active==='Overview')&&<button className="primary-btn" onClick={()=>setShowForm(true)}><Plus size={17}/> Add worker</button>}</div>
+  <div className="content">{loadingWorkers?<section className="panel coming-panel"><h2>Loading your workforce…</h2><p>Connecting to your CrewBook database.</p></section>:null}<div className="welcome-row"><div><div className="eyebrow"><span className="live-dot"/> CREWBOOK WORKSPACE</div><h1>{pageTitle}</h1><p>{active==='Overview'?'Here’s what’s happening across your workforce today.':active==='Workers'?'Manage worker profiles, roles and daily wage rates.':active==='Attendance'?'Review and update daily worker attendance.':'Manage your '+active.toLowerCase()+' in one place.'}</p></div>{(active==='Workers'||active==='Overview')&&<button className="primary-btn" onClick={()=>setShowForm(true)}><Plus size={17}/> Add worker</button>}</div>
   {active==='Overview'&&<><section className="stats-grid">
    {[{label:'Total workers',value:workers.length,change:'Active workforce',icon:Users},{label:'Present today',value:present,change:workers.length?Math.round(present/workers.length*100)+'% attendance':'0% attendance',icon:CalendarCheck},{label:'Late today',value:late,change:'Needs attention',icon:Clock3},{label:'Absent today',value:absent,change:'Not checked in',icon:UserRoundX}].map((s,i)=><article className="stat-card" key={s.label}><div className="stat-top"><span>{s.label}</span><div className={'stat-icon icon-'+i}><s.icon size={18}/></div></div><div className="stat-value">{s.value}</div><div className="stat-foot"><span className="positive">{s.change}</span></div></article>)}</section>
    <section className="middle-grid"><article className="panel attendance-panel"><div className="panel-heading"><div><h2>Attendance overview</h2><p>Live status from your worker register</p></div><button className="period-btn">Today <ChevronDown size={14}/></button></div><div className="attendance-content"><div className="donut-wrap"><div className="donut" style={{background:`conic-gradient(#8a78ff 0 ${workers.length?present/workers.length*100:0}%,#e9ae69 0 ${workers.length?(present+late)/workers.length*100:0}%,#46516b 0 100%)`}}><div><strong>{workers.length?Math.round(present/workers.length*100):0}%</strong><span>Present</span></div></div></div><div className="attendance-legend"><div><i className="legend-present"/><span>Present</span><b>{present}</b></div><div><i className="legend-late"/><span>Late</span><b>{late}</b></div><div><i className="legend-absent"/><span>Absent</span><b>{absent}</b></div></div></div><div className="panel-link" onClick={()=>setActive('Attendance')}>Manage attendance <ArrowUpRight size={15}/></div></article>
@@ -47,7 +62,7 @@ export default function App(){
   {!['Overview','Workers','Attendance','Payroll','Projects','Expenses'].includes(active)&&<section className="panel coming-panel"><div className="coming-icon"><HardHat size={28}/></div><h2>{active} module</h2><p>This module is planned for the next CrewBook development milestone.</p><button className="outline-btn" onClick={()=>setActive('Workers')}>Back to workers</button></section>}
   <footer>© 2026 CrewBook <span>Built for teams that build the world.</span><span className="version">DEVELOPMENT PREVIEW</span></footer></div></main>
   {showForm&&<div className="modal-backdrop" onClick={()=>setShowForm(false)}><form className="worker-modal" onSubmit={addWorker} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">WORKFORCE DIRECTORY</span><h2>Add new worker</h2><p>Enter the worker's basic details below.</p></div><button type="button" className="modal-close" onClick={()=>setShowForm(false)}><X size={18}/></button></div><label>Full name<input required placeholder="e.g. Amit Kumar" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>Phone number<input placeholder="10-digit mobile number" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label><div className="form-two"><label>Trade / role<select value={form.role} onChange={e=>setForm({...form,role:e.target.value})}>{['Mason','Helper','Electrician','Plumber','Painter','Carpenter','Welder','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label>Daily wage (₹)<input type="number" min="0" value={form.rate} onChange={e=>setForm({...form,rate:e.target.value})}/></label></div><label>Assigned project<input value={form.project} onChange={e=>setForm({...form,project:e.target.value})} placeholder="Project name"/></label><div className="modal-actions"><button type="button" className="cancel-btn" onClick={()=>setShowForm(false)}>Cancel</button><button className="primary-btn" type="submit"><UserPlus size={16}/> Save worker</button></div></form></div>}
-  {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
+  {notice&&<div className="toast"><Check size={16}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss" style={{marginLeft:8,background:'none',border:0,color:'inherit'}}>×</button></div>}
  </div>
 }
 function WorkerTable({workers,attendance,mark,setActive}){
