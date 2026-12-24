@@ -58,3 +58,44 @@
 .auth-card{width:min(420px,100%);padding:30px;background:#121c30;border:1px solid #303d59;border-radius:17px;box-shadow:0 25px 90px #0006}
 .auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:28px}.auth-brand>span{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#7663fa,#4c39c9);display:grid;place-items:center;color:#fff;font-weight:800}.auth-brand b,.auth-brand small{display:block}.auth-brand b{font:800 20px Manrope}.auth-brand small{font-size:8px;letter-spacing:1.5px;color:#8793ac;margin-top:3px}
 .auth-card h1{font:700 24px Manrope;margin:0 0 7px}.auth-card>p{font-size:11px;color:#8995ad;line-height:1.6;margin:0 0 22px}.auth-card label{display:block;font-size:10px;color:#aab5ca;margin:15px 0}.auth-field{height:42px;display:flex;align-items:center;gap:9px;margin-top:7px;padding:0 11px;border:1px solid #34415b;border-radius:8px;background:#0d1628;color:#8190aa}.auth-field input{border:0;outline:0;background:none;color:#edf0fa;width:100%;font:11px 'DM Sans'}.auth-submit{width:100%;justify-content:center;margin-top:20px}.auth-submit:disabled{opacity:.65}.auth-switch{text-align:center;color:#8793ac;font-size:10px;margin-top:19px}.auth-switch button{border:0;background:none;color:#bcb4ff;font:700 10px 'DM Sans'}.auth-message{font-size:10px;line-height:1.6;color:#f0bd7a;background:#403526;padding:10px;border-radius:7px;margin-top:13px}.auth-card code{display:block;margin:8px 0;padding:9px;background:#0b1425;border-radius:6px;color:#bcb4ff;font-size:10px}.auth-loading{color:#c8c2ff;font-size:13px}
+/* CrewBook Premium Light Theme */
+:root{color:#17243b;background:#f4f7fc;color-scheme:light}
+body,.app-shell{background:#f4f7fc;color:#17243b}
+.sidebar{background:#fff;border-right:1px solid #e5eaf2;box-shadow:4px 0 24px #1d35570a}
+.brand b,.welcome-row h1,.stat-value,.panel-heading h2,.worker-cell b,.project-card h3,.payroll-total,.payroll-total-row strong,.auth-card h1{color:#14233d}
+.brand span,.nav-caption,.breadcrumb,.welcome-row p,.panel-heading p,.stat-top,.stat-foot,.payroll-label,.attendance-legend>div,.payroll-breakdown>div,.project-card>p,.project-meta,footer{color:#718096}
+.workspace{background:#f4f7fc;border-color:#e4eaf3}.workspace b{color:#263752}.workspace span{color:#8492a6}
+.nav-item{color:#64748b}.nav-item:hover{background:#f2f5fb;color:#263b5b}.nav-item.active{background:#edf1ff;color:#4f46b8;border-color:#dfe4ff}.nav-item.active:before{background:#6257d9}
+.help-card{background:linear-gradient(140deg,#f2f4ff,#eef3ff);border-color:#e1e6fa}.help-card b{color:#273754}.help-card span{color:#718096}
+.profile{border-color:#e8edf4}.profile b{color:#263752}.profile span{color:#8492a6}
+.main-area{background:#f4f7fc}.topbar{background:#fff;border-color:#e5eaf2}.breadcrumb b{color:#263752}.searchbox{background:#f8faff;border-color:#e1e7f0;color:#718096}.searchbox input{color:#263752}.searchbox input::placeholder{color:#98a4b5}.searchbox kbd{border-color:#dce3ed;color:#64748b}.icon-btn,.more-btn,.row-more{color:#718096}
+.top-avatar{background:#e8eaff;color:#5146b8}
+.eyebrow{color:#7b8799}.welcome-row h1{color:#15243d}.welcome-row p{color:#718096}
+.stat-card,.panel{background:#fff;border-color:#e6ebf2;box-shadow:0 5px 18px #243b5a08}
+.stat-top{color:#718096}.stat-value{color:#172943}.stat-foot{color:#7b8799}
+.icon-0{background:#eeedff;color:#6558d8}.icon-1{background:#e5f7f3;color:#159b82}.icon-2{background:#fff3e4;color:#ca7d27}.icon-3{background:#eaf1ff;color:#4777cf}
+.donut:before{background:#fff}.attendance-legend b{color:#263752}
+.panel-link,.text-btn{color:#5d55c7}.period-btn{background:#f7f8fc;border-color:#e2e8f0;color:#52627a}
+.payroll-total{color:#172943}.payroll-label{color:#718096}.payroll-bar{background:#e9edf4}
+.outline-btn{background:#f7f8ff;border-color:#dfe4f2;color:#5148b5}
+th{color:#8190a4;border-color:#e8edf4}td{color:#52627a;border-color:#edf0f5}.worker-cell b{color:#263752}
+.status.present{color:#12856f;background:#e6f7f2}.status.late{color:#a96b1c;background:#fff3df}.status.absent{color:#c24d62;background:#ffedf0}
+footer{color:#8793a5}footer span{color:#8793a5}
+.count-pill{color:#5549bb;background:#efedff}
+.coming-panel{background:#fff;border-color:#e6ebf2}.coming-panel h2{color:#1d2d47}.coming-panel p{color:#718096}
+.worker-modal{background:#fff;border-color:#e3e9f2;color:#263752;box-shadow:0 25px 90px #1c2d481f}.modal-head h2{color:#1d2d47}.modal-head p{color:#718096}.modal-close{background:#f0f3f8;color:#64748b}
+.worker-modal label{color:#52627a}.worker-modal input,.worker-modal select,.status-select{background:#f8faff;border-color:#dce4ef;color:#263752}
+.worker-modal input:focus,.worker-modal select:focus{border-color:#7669df}
+.cancel-btn{border-color:#dce3ed;color:#52627a}
+.toast{background:#e8f8f2;border-color:#bce9d9;color:#13765f;box-shadow:0 10px 30px #1c2d4815}
+.pay-input{background:#f8faff;border-color:#dce4ef;color:#263752}
+.net-cell{color:#12856f}.payroll-total-row{border-color:#e8edf4;color:#64748b}.payroll-disclaimer{color:#8190a4}
+.project-card{background:#fff;border-color:#e6ebf2;box-shadow:0 5px 18px #243b5a08}
+.project-icon{background:#efedff;color:#5d52c5}.project-status.in-progress{background:#e6f7f2;color:#12856f}.project-status.planning{background:#fff3df;color:#a96b1c}
+.project-card h3{color:#1d2d47}.project-meta{color:#718096}.project-budget{border-color:#e8edf4}.project-budget small{color:#8190a4}.project-budget b{color:#263752}
+.project-card select{background:#f8faff;border-color:#dce4ef;color:#263752}
+.auth-screen{background:radial-gradient(circle at 50% 0%,#e8edff 0,#f4f7fc 58%);color:#263752}
+.auth-card{background:#fff;border-color:#e3e9f2;box-shadow:0 25px 90px #1c2d4817}.auth-brand small{color:#8190a4}.auth-card h1{color:#1d2d47}.auth-card>p,.auth-card label{color:#718096}
+.auth-field{background:#f8faff;border-color:#dce4ef;color:#718096}.auth-field input{color:#263752}
+.auth-switch{color:#718096}.auth-message{color:#98631b;background:#fff5e5}.auth-card code{background:#f3f5fa;color:#5148b5}
+@media(max-width:760px){.sidebar{box-shadow:12px 0 35px #1d35571a}.scrim{background:#18243b66}}
