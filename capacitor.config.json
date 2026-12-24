@@ -1,0 +1,7 @@
+
+{
+  "appId": "com.crewbook.app",
+  "appName": "CrewBook",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
